@@ -1,7 +1,20 @@
-import { useEffect, useRef, useCallback, useState } from 'react'
+import { useEffect, useRef, useCallback, useState, useMemo } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { languages } from '@codemirror/language-data'
+import { javascript } from '@codemirror/lang-javascript'
+import { python } from '@codemirror/lang-python'
+import { java } from '@codemirror/lang-java'
+import { cpp } from '@codemirror/lang-cpp'
+import { rust } from '@codemirror/lang-rust'
+import { go } from '@codemirror/lang-go'
+import { php } from '@codemirror/lang-php'
+import { css } from '@codemirror/lang-css'
+import { html } from '@codemirror/lang-html'
+import { json } from '@codemirror/lang-json'
+import { sql } from '@codemirror/lang-sql'
+import { xml } from '@codemirror/lang-xml'
+import { vue } from '@codemirror/lang-vue'
 import {
   EditorView,
   keymap,
@@ -25,13 +38,75 @@ import {
 } from '@codemirror/language'
 import { closeBrackets, autocompletion, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete'
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search'
-import { EditorState, StateField, StateEffect } from '@codemirror/state'
+import { EditorState } from '@codemirror/state'
 import { useEditorStore } from '@renderer/store/slices/editorSlice'
 import { useSettingsStore } from '@renderer/store/slices/settingsSlice'
 import { Eye, EyeOff, Type } from 'lucide-react'
 
-// Focus mode effect
-const focusModeEffect = StateEffect.define<boolean>()
+// Get language extension based on file extension
+const getLanguageExtension = (filePath: string | null, fileType: 'markdown' | 'code' | 'text') => {
+  if (fileType === 'markdown' || !filePath) {
+    return markdown({ base: markdownLanguage, codeLanguages: languages })
+  }
+
+  const ext = filePath.split('.').pop()?.toLowerCase() || ''
+
+  const languageMap: Record<string, () => unknown> = {
+    // JavaScript/TypeScript
+    js: () => javascript(),
+    jsx: () => javascript({ jsx: true }),
+    ts: () => javascript({ typescript: true }),
+    tsx: () => javascript({ jsx: true, typescript: true }),
+    mjs: () => javascript(),
+    cjs: () => javascript(),
+    // Python
+    py: () => python(),
+    // Java
+    java: () => java(),
+    // C/C++
+    c: () => cpp(),
+    cpp: () => cpp(),
+    cc: () => cpp(),
+    cxx: () => cpp(),
+    h: () => cpp(),
+    hpp: () => cpp(),
+    // Rust
+    rs: () => rust(),
+    // Go
+    go: () => go(),
+    // PHP
+    php: () => php(),
+    // CSS
+    css: () => css(),
+    scss: () => css(),
+    sass: () => css(),
+    less: () => css(),
+    // HTML
+    html: () => html(),
+    htm: () => html(),
+    // JSON
+    json: () => json(),
+    // SQL
+    sql: () => sql(),
+    // XML
+    xml: () => xml(),
+    svg: () => xml(),
+    // Vue
+    vue: () => vue(),
+  }
+
+  const langFunc = languageMap[ext]
+  if (langFunc) {
+    try {
+      return langFunc()
+    } catch {
+      return markdown({ base: markdownLanguage, codeLanguages: languages })
+    }
+  }
+
+  // Default to markdown with code highlighting
+  return markdown({ base: markdownLanguage, codeLanguages: languages })
+}
 
 // Create custom theme
 const createTheme = (isDark: boolean) => {
@@ -43,35 +118,30 @@ const createTheme = (isDark: boolean) => {
     { tag: 'strong', fontWeight: '600' },
     { tag: 'emphasis', fontStyle: 'italic' },
     { tag: 'strikethrough', textDecoration: 'line-through' },
-    {
-      tag: 'link',
-      color: isDark ? '#60a5fa' : '#2563eb',
-      textDecoration: 'underline',
-    },
-    {
-      tag: 'url',
-      color: isDark ? '#60a5fa' : '#2563eb',
-    },
-    {
-      tag: 'monospace',
-      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-      backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-      borderRadius: '3px',
-      padding: '0 2px',
-    },
-    {
-      tag: 'quote',
-      color: isDark ? '#94a3b8' : '#64748b',
-      fontStyle: 'italic',
-    },
+    { tag: 'link', color: isDark ? '#60a5fa' : '#2563eb', textDecoration: 'underline' },
+    { tag: 'url', color: isDark ? '#60a5fa' : '#2563eb' },
+    { tag: 'monospace', fontFamily: '"JetBrains Mono", ui-monospace, monospace' },
+    { tag: 'quote', color: isDark ? '#94a3b8' : '#64748b', fontStyle: 'italic' },
     { tag: 'list', color: isDark ? '#60a5fa' : '#2563eb' },
     { tag: 'meta', color: isDark ? '#94a3b8' : '#64748b' },
     { tag: 'processingInstruction', color: isDark ? '#94a3b8' : '#64748b' },
+    // Code syntax highlighting colors
+    { tag: 'keyword', color: isDark ? '#c678dd' : '#a626a4' },
+    { tag: 'string', color: isDark ? '#98c379' : '#50a14f' },
+    { tag: 'number', color: isDark ? '#d19a66' : '#986801' },
+    { tag: 'comment', color: isDark ? '#5c6370' : '#a0a1a7', fontStyle: 'italic' },
+    { tag: 'function', color: isDark ? '#61afef' : '#4078f2' },
+    { tag: 'variableName', color: isDark ? '#e06c75' : '#e45649' },
+    { tag: 'className', color: isDark ? '#e5c07b' : '#c18401' },
+    { tag: 'typeName', color: isDark ? '#e5c07b' : '#c18401' },
+    { tag: 'propertyName', color: isDark ? '#61afef' : '#4078f2' },
+    { tag: 'operator', color: isDark ? '#56b6c2' : '#0184bc' },
+    { tag: 'punctuation', color: isDark ? '#abb2bf' : '#383a42' },
   ])
 }
 
 export default function MarkdownEditor() {
-  const { content, setContent, updateStats } = useEditorStore()
+  const { content, setContent, updateStats, filePath, fileType } = useEditorStore()
   const { fontSize, fontFamily, theme, autoSave, autoSaveDelay } = useSettingsStore()
   const editorRef = useRef<EditorView | null>(null)
   const [focusMode, setFocusMode] = useState(false)
@@ -101,8 +171,13 @@ export default function MarkdownEditor() {
     updateStats()
   }, [content, updateStats])
 
+  // Get language extension based on file type
+  const languageExtension = useMemo(() => {
+    return getLanguageExtension(filePath, fileType)
+  }, [filePath, fileType])
+
   // Editor extensions
-  const extensions = [
+  const extensions = useMemo(() => [
     lineNumbers(),
     highlightActiveLineGutter(),
     highlightSpecialChars(),
@@ -131,7 +206,7 @@ export default function MarkdownEditor() {
       ...completionKeymap,
       indentWithTab,
     ]),
-    markdown({ base: markdownLanguage, codeLanguages: languages }),
+    languageExtension,
     syntaxHighlighting(createTheme(isDark)),
     EditorView.theme({
       '&': {
@@ -191,7 +266,7 @@ export default function MarkdownEditor() {
       },
     }),
     EditorView.lineWrapping,
-  ]
+  ], [fontSize, fontFamily, isDark, languageExtension])
 
   return (
     <div className="h-full relative bg-[var(--editor-bg)]">

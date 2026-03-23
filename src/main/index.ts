@@ -1,9 +1,12 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, nativeImage } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { setupIpcHandlers } from './ipc'
 import { createMenu } from './menu'
 import Store from 'electron-store'
+
+// Set app name (important for macOS dock and menu)
+app.setName('NorMark')
 
 // Initialize storage
 const store = new Store({
@@ -37,6 +40,10 @@ function createWindow(): void {
     isMaximized: boolean
   } | undefined
 
+  // Create icon for window
+  const iconPath = join(__dirname, '../../resources/icons/icon.png')
+  const icon = nativeImage.createFromPath(iconPath)
+
   mainWindow = new BrowserWindow({
     width: windowState?.width || 1200,
     height: windowState?.height || 800,
@@ -48,6 +55,8 @@ function createWindow(): void {
     autoHideMenuBar: true,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 15, y: 10 },
+    icon: icon,
+    title: 'NorMark',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
@@ -55,6 +64,11 @@ function createWindow(): void {
       nodeIntegration: false,
     },
   })
+
+  // Set dock icon on macOS
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.setIcon(icon)
+  }
 
   // Show window when ready
   mainWindow.on('ready-to-show', () => {
