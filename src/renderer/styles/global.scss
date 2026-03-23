@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+:root {
+  --sidebar-width: 280px;
+  --header-height: 52px;
+  --toolbar-height: 44px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Inter font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* macOS title bar drag region */
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Premium scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+  background-clip: content-box;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  background-clip: content-box;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+  background-clip: content-box;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--accent-color);
+  color: white;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.slide-in {
+  animation: slideIn 0.25s ease-out;
+}
+
+/* Glass effect */
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dark .glass {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+/* Focus mode styles */
+.focus-mode .cm-line:not(.cm-activeLine) {
+  opacity: 0.4;
+  transition: opacity 0.3s ease;
+}
+
+.focus-mode .cm-line.cm-activeLine {
+  opacity: 1;
+}
+
+/* Typewriter mode */
+.typewriter-mode .cm-content {
+  padding-top: 50vh;
+  padding-bottom: 50vh;
+}
+
+/* Markdown preview */
+.markdown-body {
+  font-size: 16px;
+  line-height: 1.8;
+  word-wrap: break-word;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  & > *:first-child {
+    margin-top: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    margin-top: 32px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  h1 {
+    font-size: 2.25em;
+    padding-bottom: 0.4em;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  h2 {
+    font-size: 1.75em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  h3 { font-size: 1.4em; }
+  h4 { font-size: 1.15em; font-weight: 600; }
+
+  p {
+    margin-bottom: 1.2em;
+  }
+
+  a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  code {
+    padding: 0.2em 0.5em;
+    margin: 0 2px;
+    font-size: 0.9em;
+    background-color: var(--bg-tertiary);
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+    font-weight: 450;
+  }
+
+  pre {
+    padding: 20px;
+    overflow: auto;
+    font-size: 14px;
+    line-height: 1.6;
+    background-color: var(--bg-secondary);
+    border-radius: 12px;
+    margin: 20px 0;
+    border: 1px solid var(--border-color);
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+
+    code {
+      padding: 0;
+      background-color: transparent;
+      font-size: inherit;
+      margin: 0;
+    }
+  }
+
+  blockquote {
+    padding: 12px 20px;
+    margin: 20px 0;
+    color: var(--text-secondary);
+    border-left: 4px solid var(--accent-color);
+    background-color: var(--bg-secondary);
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+  }
+
+  ul, ol {
+    padding-left: 1.8em;
+    margin-bottom: 1.2em;
+  }
+
+  li {
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  table {
+    border-spacing: 0;
+    border-collapse: collapse;
+    margin: 20px 0;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 14px;
+
+    th, td {
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      font-weight: 600;
+      background-color: var(--bg-secondary);
+      text-align: left;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:nth-child(2n) {
+      background-color: var(--bg-secondary);
+    }
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 24px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  hr {
+    height: 2px;
+    padding: 0;
+    margin: 32px 0;
+    background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+    border: 0;
+  }
+
+  /* Task list */
+  input[type="checkbox"] {
+    margin-right: 10px;
+    accent-color: var(--accent-color);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  /* Code block language indicator */
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+}
+
+/* Status indicator animation */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-dot.saved {
+  background-color: #22c55e;
+}
+
+.status-dot.unsaved {
+  background-color: var(--accent-color);
+}
