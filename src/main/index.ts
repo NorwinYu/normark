@@ -95,7 +95,7 @@ function createWindow(): void {
 // App ready
 app.whenReady().then(() => {
   // Set app user model ID
-  electronApp.setAppUserModelId('com.norwin.markdown-reader')
+  electronApp.setAppUserModelId('com.normark.app')
 
   // Open DevTools in development
   app.on('browser-window-created', (_, window) => {

@@ -177,14 +177,14 @@ export function createMenu(): void {
       label: 'Help',
       submenu: [
         {
-          label: 'About',
+          label: 'About NorMark',
           click: async () => {
             const { dialog } = await import('electron')
             dialog.showMessageBox({
               type: 'info',
-              title: 'About Markdown Reader',
-              message: 'Markdown Reader',
-              detail: `Version: ${app.getVersion()}\nA simple Markdown reader and editor`,
+              title: 'About NorMark',
+              message: 'NorMark',
+              detail: `Version: ${app.getVersion()}\nA professional Markdown reader and editor\n\nCreated by Norwin Yu`,
             })
           },
         },

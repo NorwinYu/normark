@@ -306,7 +306,7 @@ export default function Sidebar() {
     <aside className="h-full flex flex-col bg-[var(--sidebar-bg)] border-r border-[var(--border-color)] w-[280px] shrink-0">
       <div className="p-4 border-b border-[var(--border-color)]">
         <div className="flex items-center justify-between mb-3">
-          <h1 className="text-sm font-semibold text-[var(--text-primary)]">Markdown Reader</h1>
+          <h1 className="text-sm font-semibold text-[var(--text-primary)]">NorMark</h1>
           <button
             className="p-1.5 hover:bg-[var(--hover-bg)] rounded-md transition-colors"
             onClick={openFolder}

@@ -1,7 +1,7 @@
 {
-  "name": "markdown-reader",
+  "name": "normark",
   "version": "1.0.0",
-  "description": "A Markdown reader and editor for Mac",
+  "description": "NorMark - A professional Markdown reader and editor for Mac",
   "main": "./out/main/index.js",
   "author": "Norwin Yu",
   "license": "MIT",

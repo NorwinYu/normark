@@ -16,7 +16,7 @@ export default function MainContent() {
             <PenLine className="w-10 h-10 text-[var(--accent-color)]" />
           </div>
           <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
-            Welcome to Markdown Reader
+            Welcome to NorMark
           </h2>
           <p className="text-[var(--text-secondary)] mb-6">
             Select a file from the sidebar or open a folder to get started
